@@ -82,7 +82,8 @@ async function navigateHistory(direction: 1 | -1): Promise<void> {
 			return;
 		}
 
-		const document = await vscode.workspace.openTextDocument(createHistoryUri(target.file, revisions[nextIndex]));
+		const historyDocument = await vscode.workspace.openTextDocument(createHistoryUri(target.file, revisions[nextIndex]));
+		const document = await vscode.languages.setTextDocumentLanguage(historyDocument, editor.document.languageId);
 		await vscode.window.showTextDocument(document, { preview: true, selection: editor.selection });
 	} catch (error) {
 		const message = error instanceof Error ? error.message : String(error);
@@ -97,7 +98,7 @@ function targetFromEditor(uri: vscode.Uri): HistoryTarget {
 function createHistoryUri(file: vscode.Uri, revision: string): vscode.Uri {
 	return vscode.Uri.from({
 		scheme: historyScheme,
-		path: `${file.path}@${revision.slice(0, 7)}`,
+		path: `${file.path} (${revision.slice(0, 8)})`,
 		query: new URLSearchParams({ file: file.toString(), revision }).toString(),
 	});
 }
